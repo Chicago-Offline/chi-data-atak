@@ -1,0 +1,281 @@
+{
+  "_schema": "chi-data-atak datasets config v0",
+  "_verified": "2026-12-04 — row counts probed live against data.cityofchicago.org",
+  "domain": "data.cityofchicago.org",
+  "collections": {
+    "enforcement": {
+      "title": "Chicago Enforcement Cameras",
+      "description": "Red light and speed camera locations. Static points.",
+      "layers": [
+        "red_light_cameras",
+        "speed_cameras"
+      ]
+    },
+    "civic": {
+      "title": "Chicago Civic Facilities",
+      "description": "Police, fire, libraries, senior centers, affordable housing.",
+      "layers": [
+        "police_stations",
+        "fire_stations",
+        "libraries",
+        "senior_centers",
+        "affordable_housing"
+      ]
+    },
+    "mobility": {
+      "title": "Chicago Mobility",
+      "description": "Divvy docks and the city auto pounds.",
+      "layers": [
+        "divvy_stations",
+        "towed_vehicles"
+      ]
+    },
+    "heritage": {
+      "title": "Chicago Landmarks & Public Art",
+      "description": "Designated individual landmarks, landmark districts, mural registry.",
+      "layers": [
+        "landmarks",
+        "landmark_districts",
+        "murals"
+      ]
+    },
+    "boundaries": {
+      "title": "Chicago Boundaries",
+      "description": "Wards, community areas, neighborhoods. Polygon overlays, not markers.",
+      "layers": [
+        "wards",
+        "community_areas",
+        "neighborhoods"
+      ]
+    }
+  },
+  "layers": {
+    "red_light_cameras": {
+      "id": "thvf-6diy",
+      "geom": "point",
+      "rows_2026_12_04": 300,
+      "name": "{intersection}",
+      "cot": "b-m-p-s-p-loc",
+      "symbol": "roadblock",
+      "color": "FFB300",
+      "fields": [
+        "intersection",
+        "go_live_date",
+        "first_approach",
+        "second_approach",
+        "third_approach"
+      ]
+    },
+    "speed_cameras": {
+      "id": "4i42-qv3h",
+      "geom": "point",
+      "rows_2026_12_04": 209,
+      "name": "{address}",
+      "cot": "b-m-p-s-p-loc",
+      "symbol": "roadblock",
+      "color": "FFB300",
+      "fields": [
+        "address",
+        "first_approach",
+        "second_approach",
+        "go_live_date"
+      ]
+    },
+    "police_stations": {
+      "id": "z8bn-74gv",
+      "geom": "point",
+      "rows_2026_12_04": 23,
+      "name": "CPD {district_name}",
+      "cot": "a-f-G-I-U-T",
+      "symbol": "police",
+      "color": "00E5FF",
+      "fields": [
+        "district",
+        "district_name",
+        "address",
+        "phone",
+        "website"
+      ]
+    },
+    "fire_stations": {
+      "id": "28km-gtjn",
+      "geom": "point",
+      "rows_2026_12_04": 92,
+      "name": "CFD {name}",
+      "cot": "a-f-G-I-U-T",
+      "symbol": "fire-station",
+      "color": "00E5FF",
+      "fields": [
+        "name",
+        "address",
+        "engine",
+        "truck",
+        "ambulance",
+        "battalion"
+      ]
+    },
+    "libraries": {
+      "id": "x8fc-8rcq",
+      "geom": "point",
+      "rows_2026_12_04": 82,
+      "name": "CPL {name_}",
+      "cot": "a-f-G-I-U-T",
+      "symbol": "library",
+      "color": "39FF14",
+      "fields": [
+        "name_",
+        "address",
+        "city",
+        "zip",
+        "phone",
+        "website",
+        "hours_of_operation"
+      ]
+    },
+    "senior_centers": {
+      "id": "qhfc-4cw2",
+      "geom": "point",
+      "rows_2026_12_04": 21,
+      "name": "{site_name}",
+      "cot": "a-f-G-I-U-T",
+      "symbol": "shelter",
+      "color": "39FF14",
+      "fields": []
+    },
+    "affordable_housing": {
+      "id": "s6ha-ppgi",
+      "geom": "point",
+      "rows_2026_12_04": 598,
+      "name": "{property_name}",
+      "cot": "a-n-G-I-U-T",
+      "symbol": "building",
+      "color": "39FF14",
+      "fields": [
+        "property_name",
+        "address",
+        "zip_code",
+        "phone_number",
+        "units",
+        "property_type"
+      ]
+    },
+    "divvy_stations": {
+      "id": "bbyy-e7gq",
+      "geom": "point",
+      "rows_2026_12_04": 1237,
+      "name": "Divvy {station_name}",
+      "cot": "a-n-G-I-U-T",
+      "symbol": "bicycle",
+      "color": "00E5FF",
+      "fields": [
+        "station_name",
+        "total_docks",
+        "docks_in_service",
+        "status"
+      ]
+    },
+    "towed_vehicles": {
+      "id": "ygr5-vcbg",
+      "geom": "point",
+      "rows_2026_12_04": 5625,
+      "name": "Tow {plate}",
+      "cot": "a-n-G",
+      "symbol": "car",
+      "color": "FFB300",
+      "fields": [],
+      "_note": "Rolling 90-day log keyed to 6 auto pounds, not 5625 distinct places. Aggregate to pound locations before packaging."
+    },
+    "landmarks": {
+      "id": "uct4-hrvh",
+      "geom": "point",
+      "updated": "2026-11-17",
+      "name": "{landmark_name}",
+      "cot": "a-n-G-I-U-T",
+      "symbol": "monument",
+      "color": "FFB300",
+      "fields": [
+        "landmark_name",
+        "address",
+        "date_built",
+        "architect",
+        "designation_date"
+      ]
+    },
+    "landmark_districts": {
+      "id": "zidz-sdfj",
+      "geom": "polygon",
+      "color": "FFB300",
+      "name": "{name}",
+      "_note": "District polygons; last portal update 2011 — check currency before publishing."
+    },
+    "murals": {
+      "id": "we8h-apcf",
+      "geom": "point",
+      "updated": "2026-09-16",
+      "name": "{artwork_title}",
+      "cot": "a-n-G",
+      "symbol": "art-gallery",
+      "color": "FFB300",
+      "fields": [
+        "artwork_title",
+        "artist_credit",
+        "year_installed",
+        "media",
+        "affiliated_or_commissioning"
+      ]
+    },
+    "wards": {
+      "id": "p293-wvbd",
+      "geom": "polygon",
+      "name": "Ward {ward}",
+      "color": "00E5FF",
+      "_note": "2023- ward map. Supersedes the 2015 boundaries; do not ship the old one."
+    },
+    "community_areas": {
+      "id": "igwz-8jzy",
+      "geom": "polygon",
+      "name": "{community}",
+      "color": "39FF14",
+      "rows": 77,
+      "updated": "2025-04-22",
+      "_note": "The 77 CAs. Stable since 1920s; the real analytic unit for Chicago."
+    },
+    "neighborhoods": {
+      "id": "bbvz-uum9",
+      "geom": "polygon",
+      "name": "{pri_neigh}",
+      "color": "FFB300",
+      "rows": 98,
+      "_note": "Informal/marketing neighborhoods, 2012 vintage. Overlaps CAs, do not treat as authoritative."
+    }
+  },
+  "feeds": {
+    "_see": "docs/FEEDS.md",
+    "traffic_crashes": {
+      "id": "85ca-t3if",
+      "cursor": "crash_date",
+      "freshness_observed": "2026-12-04T01:42 (same-day)",
+      "window_hours": 24,
+      "stale_minutes": 1440,
+      "cot": "b-m-p-s-p-i",
+      "color": "FFB300"
+    },
+    "crimes_1yr": {
+      "id": "x2n5-8w5q",
+      "cursor": "date_of_occurrence",
+      "window_hours": 168,
+      "stale_minutes": 10080,
+      "cot": "b-m-p-s-p-i",
+      "color": "FF3B30",
+      "_note": "CPD publishes on a lag; treat as a daily digest, never as live tactical data."
+    },
+    "service_requests_311": {
+      "id": "v6vf-nfxy",
+      "cursor": "created_date",
+      "window_hours": 24,
+      "stale_minutes": 1440,
+      "cot": "b-m-p-s-p-i",
+      "color": "00E5FF"
+    }
+  }
+}

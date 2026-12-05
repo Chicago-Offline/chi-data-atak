@@ -1,0 +1,58 @@
+# Time-series feeds
+
+Crashes, crimes and 311 are **not** data-package material. A `.dpk` is a static
+snapshot a user side-loads once; these datasets change hourly to daily. Shipping them
+as packages means a stale map and no way to expire markers.
+
+## Observed freshness (probed 2026-12-04)
+
+| Dataset | ID | Cursor column | Newest row observed |
+|---|---|---|---|
+| Traffic Crashes | `85ca-t3if` | `crash_date` | `2026-12-04T01:42` — same day |
+| Crimes, 1 year | `x2n5-8w5q` | `date_of_occurrence` | published on a lag; digest only |
+| 311 Service Requests | `v6vf-nfxy` | `created_date` | near real-time |
+
+Crashes being same-day is the useful finding: that one is worth a real feed.
+CPD crime data is published behind a reporting lag, so a "live" crime feed is a
+misleading product. Ship it as a **daily digest**, labeled with the data's own
+timestamp, never as current tactical information.
+
+## Three delivery options
+
+### 1. CoT push to TAK Server (richest)
+
+A poller holds a cursor, queries `?$where=<cursor> > 'last_seen'`, converts each row to
+a CoT event, and pushes to TAK Server as a bot client over TLS.
+
+- Markers carry a real `stale` time, so ATAK **expires them automatically** — a crash
+  marker vanishes 24h after the crash with no cleanup job.
+- Clients get the layer with zero side-loading.
+- Cost: a TAK Server cert for the bot, a long-running process, and the feed is only
+  visible to that server's users.
+
+### 2. CloudTAK ETL task (best fit for our stack)
+
+Eric already runs CloudTAK. Its ETL framework exists for exactly this: a task polls an
+upstream API on a schedule and writes features into a CloudTAK layer, which fans out to
+TAK. Gets scheduling, retries, secrets and a UI for free instead of us writing a daemon.
+
+**Recommended path for crashes and 311.**
+
+### 3. Rolling GeoJSON/KML network link (simplest, works without TAK Server)
+
+Build regenerates `https://chicagooffline.com/feeds/chi-crashes-24h.kml` every N minutes;
+ATAK pulls it as a network KML link.
+
+- No server-side push, no certs, no daemon — just a cron and a static file.
+- Works for people who are not on our TAK Server.
+- Cost: pull interval latency, and KML network links have no per-feature stale time, so
+  the window has to be enforced at build time (`$where` on the cursor column).
+
+## Recommendation
+
+Do **3 first** — it is a cron job and a `$where` clause, reuses the same emitter as the
+static packages, and serves everyone. Add **2** for crashes once the ETL is worth the
+setup. Skip **1**; CloudTAK already owns that connection.
+
+Window and expiry per feed live in `datasets.json` under `feeds` (`window_hours`,
+`stale_minutes`).
