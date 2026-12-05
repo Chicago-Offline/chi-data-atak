@@ -61,6 +61,22 @@ Do **3 first** — it is a cron job and a `$where` clause, reuses the same emitt
 static packages, and serves everyone. Add **2** for crashes once the ETL is worth the
 setup. Skip **1**; CloudTAK already owns that connection.
 
+## Rejected: Arrests
+
+`dpt3-jri9`, 756,069 rows, newest `2026-11-30T23:57` (~4 day lag). The lag is fine.
+The problem is that **the public Arrests dataset has no geography at all** — no
+latitude/longitude, no `location`, not even `beat`, `district` or `ward`. A record is
+`cb_no`, `arrest_date`, `race` and the charge columns. There is nothing to place on a map.
+
+Use the `arrest` Y/N flag on **Crimes** `x2n5-8w5q` instead — that one has lat/lon, so
+arrest-associated incidents are mappable, subject to the same ~8 day crime lag.
+
+A more-detailed Arrests extract is available to media on request
+(`dataportal@cityofchicago.org`, subject "Arrests Access Request"). Whether it includes
+geography is unverified.
+
+## Configuration
+
 Window and expiry per feed live in `datasets.json` under `feeds` (`window_hours`,
 `stale_minutes`). Set the window from the measured lag — a 24 h window on an 8-day-lagged
 dataset returns zero rows and looks like a broken feed.
