@@ -6,16 +6,23 @@ as packages means a stale map and no way to expire markers.
 
 ## Observed freshness (probed 2026-12-04)
 
-| Dataset | ID | Cursor column | Newest row observed |
-|---|---|---|---|
-| Traffic Crashes | `85ca-t3if` | `crash_date` | `2026-12-04T01:42` — same day |
-| Crimes, 1 year | `x2n5-8w5q` | `date_of_occurrence` | published on a lag; digest only |
-| 311 Service Requests | `v6vf-nfxy` | `created_date` | near real-time |
+Measured 2026-12-04 ~21:45 CST by `max(<cursor>)` on each resource.
 
-Crashes being same-day is the useful finding: that one is worth a real feed.
-CPD crime data is published behind a reporting lag, so a "live" crime feed is a
-misleading product. Ship it as a **daily digest**, labeled with the data's own
-timestamp, never as current tactical information.
+| Dataset | ID | Cursor column | Newest row | Observed lag |
+|---|---|---|---|---|
+| 311 Service Requests | `v6vf-nfxy` | `created_date` | `2026-12-04T20:14:50` | **~1.5 h** |
+| Traffic Crashes | `85ca-t3if` | `crash_date` | `2026-12-04T01:42` | **same day** |
+| Violence Reduction – Victims | `gumc-mgzr` | `date` | `2026-12-01T12:56` | **~3 days** |
+| Crimes, 1 year | `x2n5-8w5q` | `date_of_occurrence` | `2026-11-26T00:00` | **~8 days** |
+
+The lag column decides the product:
+
+- **311 and crashes are genuinely live.** Worth a real feed with a short window.
+- **Shootings lag ~3 days.** Useful as a weekly situational layer, not an alert.
+- **Crimes lag ~8 days and the timestamps are date-only** (`T00:00`), so there is no
+  intraday resolution to render. A "live crime feed" would be a lie. Ship it as a
+  **weekly digest** stamped with the data's own date, never as current tactical
+  information, or leave it out.
 
 ## Three delivery options
 
@@ -55,4 +62,5 @@ static packages, and serves everyone. Add **2** for crashes once the ETL is wort
 setup. Skip **1**; CloudTAK already owns that connection.
 
 Window and expiry per feed live in `datasets.json` under `feeds` (`window_hours`,
-`stale_minutes`).
+`stale_minutes`). Set the window from the measured lag — a 24 h window on an 8-day-lagged
+dataset returns zero rows and looks like a broken feed.

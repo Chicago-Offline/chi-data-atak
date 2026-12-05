@@ -254,7 +254,7 @@
     "traffic_crashes": {
       "id": "85ca-t3if",
       "cursor": "crash_date",
-      "freshness_observed": "2026-12-04T01:42 (same-day)",
+      "freshness_observed": "2026-12-04T01:42 (same day)",
       "window_hours": 24,
       "stale_minutes": 1440,
       "cot": "b-m-p-s-p-i",
@@ -263,11 +263,12 @@
     "crimes_1yr": {
       "id": "x2n5-8w5q",
       "cursor": "date_of_occurrence",
-      "window_hours": 168,
-      "stale_minutes": 10080,
+      "window_hours": 336,
+      "stale_minutes": 20160,
       "cot": "b-m-p-s-p-i",
       "color": "FF3B30",
-      "_note": "CPD publishes on a lag; treat as a daily digest, never as live tactical data."
+      "_note": "~8 day publication lag and date-only timestamps. Weekly digest only — never present as live tactical data.",
+      "freshness_observed": "2026-11-26T00:00 (~8 day lag, date-only timestamps)"
     },
     "service_requests_311": {
       "id": "v6vf-nfxy",
@@ -275,7 +276,18 @@
       "window_hours": 24,
       "stale_minutes": 1440,
       "cot": "b-m-p-s-p-i",
-      "color": "00E5FF"
+      "color": "00E5FF",
+      "freshness_observed": "2026-12-04T20:14:50 (~1.5h lag)"
+    },
+    "shooting_victims": {
+      "id": "gumc-mgzr",
+      "cursor": "date",
+      "freshness_observed": "2026-12-01T12:56 (~3 day lag)",
+      "window_hours": 168,
+      "stale_minutes": 10080,
+      "cot": "b-m-p-s-p-i",
+      "color": "FF3B30",
+      "_note": "Violence Reduction - Victims of Homicides and Non-Fatal Shootings. Weekly situational layer, not an alert feed."
     }
   }
 }
