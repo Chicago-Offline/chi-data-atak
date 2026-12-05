@@ -1,5 +1,12 @@
 dist/
-raw/
 __pycache__/
 *.pyc
 .venv/
+
+# raw/ IS committed. A release has to be rebuildable byte-for-byte from
+# pinned inputs; a builder that re-hits a live portal produces a different
+# artifact every run and nobody can verify what shipped.
+# These three are the exception - skipped layers, no reason to carry them.
+raw/ygr5-vcbg.json
+raw/zidz-sdfj.json
+raw/bbvz-uum9.json

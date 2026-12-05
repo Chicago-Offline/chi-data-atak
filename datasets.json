@@ -1,6 +1,6 @@
 {
   "_schema": "chi-data-atak datasets config v0",
-  "_verified": "2026-12-04 — row counts probed live against data.cityofchicago.org",
+  "_verified": "2026-12-04 — every layer's columns and geometry probed from a live snapshot, not from the portal's field list",
   "domain": "data.cityofchicago.org",
   "collections": {
     "enforcement": {
@@ -24,7 +24,7 @@
     },
     "mobility": {
       "title": "Chicago Mobility",
-      "description": "Divvy docks and the city auto pounds.",
+      "description": "Divvy docks. (Auto pounds skipped — the towed-vehicle log carries no geometry.)",
       "layers": [
         "divvy_stations",
         "towed_vehicles"
@@ -32,7 +32,7 @@
     },
     "heritage": {
       "title": "Chicago Landmarks & Public Art",
-      "description": "Designated individual landmarks, landmark districts, mural registry.",
+      "description": "Designated individual landmarks (as centroid markers) and the mural registry. (Landmark districts skipped — no geometry in the resource.)",
       "layers": [
         "landmarks",
         "landmark_districts",
@@ -41,7 +41,7 @@
     },
     "boundaries": {
       "title": "Chicago Boundaries",
-      "description": "Wards, community areas, neighborhoods. Polygon overlays, not markers.",
+      "description": "Wards and community areas as polygon overlays. (Neighborhoods skipped — the resource returns empty rows.)",
       "layers": [
         "wards",
         "community_areas",
@@ -60,11 +60,10 @@
       "color": "FFB300",
       "fields": [
         "intersection",
-        "go_live_date",
         "first_approach",
-        "second_approach",
-        "third_approach"
-      ]
+        "go_live_date"
+      ],
+      "rows_verified": 300
     },
     "speed_cameras": {
       "id": "4i42-qv3h",
@@ -77,9 +76,9 @@
       "fields": [
         "address",
         "first_approach",
-        "second_approach",
         "go_live_date"
-      ]
+      ],
+      "rows_verified": 209
     },
     "police_stations": {
       "id": "z8bn-74gv",
@@ -95,7 +94,8 @@
         "address",
         "phone",
         "website"
-      ]
+      ],
+      "rows_verified": 23
     },
     "fire_stations": {
       "id": "28km-gtjn",
@@ -109,28 +109,30 @@
         "name",
         "address",
         "engine",
-        "truck",
-        "ambulance",
-        "battalion"
-      ]
+        "city",
+        "zip"
+      ],
+      "rows_verified": 92,
+      "_note": "No battalion/truck/ambulance columns in the public extract; only `engine`."
     },
     "libraries": {
       "id": "x8fc-8rcq",
       "geom": "point",
       "rows_2026_12_04": 82,
-      "name": "CPL {name_}",
+      "name": "CPL {branch_}",
       "cot": "a-f-G-I-U-T",
       "symbol": "library",
       "color": "39FF14",
       "fields": [
-        "name_",
+        "branch_",
         "address",
-        "city",
         "zip",
         "phone",
         "website",
-        "hours_of_operation"
-      ]
+        "service_hours"
+      ],
+      "rows_verified": 82,
+      "_note": "Column is `branch_` (trailing underscore) and `service_hours`, not name_/hours_of_operation."
     },
     "senior_centers": {
       "id": "qhfc-4cw2",
@@ -140,7 +142,15 @@
       "cot": "a-f-G-I-U-T",
       "symbol": "shelter",
       "color": "39FF14",
-      "fields": []
+      "fields": [
+        "site_name",
+        "program",
+        "address",
+        "zip",
+        "phone",
+        "hours_of_operation"
+      ],
+      "rows_verified": 21
     },
     "affordable_housing": {
       "id": "s6ha-ppgi",
@@ -156,8 +166,10 @@
         "zip_code",
         "phone_number",
         "units",
-        "property_type"
-      ]
+        "property_type",
+        "management_company"
+      ],
+      "rows_verified": 598
     },
     "divvy_stations": {
       "id": "bbyy-e7gq",
@@ -172,7 +184,8 @@
         "total_docks",
         "docks_in_service",
         "status"
-      ]
+      ],
+      "rows_verified": 1237
     },
     "towed_vehicles": {
       "id": "ygr5-vcbg",
@@ -183,30 +196,37 @@
       "symbol": "car",
       "color": "FFB300",
       "fields": [],
-      "_note": "Rolling 90-day log keyed to 6 auto pounds, not 5625 distinct places. Aggregate to pound locations before packaging."
+      "_note": "SKIPPED 2026-12-04 — no geometry. ygr5-vcbg carries color/make/model/style/tow_date/towed_to_address/tow_facility_phone and nothing spatial. Mapping it needs a geocoder for the handful of distinct towed_to_address pound addresses; out of scope for a stdlib-only builder. Revisit by hard-coding the ~6 pound coordinates.",
+      "skip": true,
+      "rows_verified": 5616
     },
     "landmarks": {
       "id": "uct4-hrvh",
       "geom": "point",
       "updated": "2026-11-17",
-      "name": "{landmark_name}",
+      "name": "{name}",
       "cot": "a-n-G-I-U-T",
       "symbol": "monument",
       "color": "FFB300",
       "fields": [
-        "landmark_name",
+        "name",
         "address",
-        "date_built",
         "architect",
-        "designation_date"
-      ]
+        "date_built",
+        "valid_date"
+      ],
+      "from": "centroid",
+      "rows_verified": 413,
+      "_note": "Published as building FOOTPRINT polygons in the_geom, not points. Packaged as centroid markers: a footprint is not tappable or navigable in ATAK. Columns are name/valid_date, not landmark_name/designation_date."
     },
     "landmark_districts": {
       "id": "zidz-sdfj",
       "geom": "polygon",
       "color": "FFB300",
       "name": "{name}",
-      "_note": "District polygons; last portal update 2011 — check currency before publishing."
+      "_note": "SKIPPED 2026-12-04 — NOT MAPPABLE. zidz-sdfj returns 59 rows carrying only designation_date and district_name. No the_geom, no coordinates, no geometry of any kind. Same failure class as the Arrests dataset. Find the real district-boundary resource before re-enabling.",
+      "skip": true,
+      "rows_verified": 59
     },
     "murals": {
       "id": "we8h-apcf",
@@ -221,15 +241,19 @@
         "artist_credit",
         "year_installed",
         "media",
-        "affiliated_or_commissioning"
-      ]
+        "street_address",
+        "location_description"
+      ],
+      "rows_verified": 490,
+      "_note": "487/490 rows carry coordinates. No affiliated_or_commissioning column."
     },
     "wards": {
       "id": "p293-wvbd",
       "geom": "polygon",
       "name": "Ward {ward}",
       "color": "00E5FF",
-      "_note": "2023- ward map. Supersedes the 2015 boundaries; do not ship the old one."
+      "_note": "2023- ward map. Supersedes the 2015 boundaries; do not ship the old one.",
+      "rows_verified": 50
     },
     "community_areas": {
       "id": "igwz-8jzy",
@@ -238,7 +262,8 @@
       "color": "39FF14",
       "rows": 77,
       "updated": "2025-04-22",
-      "_note": "The 77 CAs. Stable since 1920s; the real analytic unit for Chicago."
+      "_note": "The 77 CAs. Stable since 1920s; the real analytic unit for Chicago.",
+      "rows_verified": 77
     },
     "neighborhoods": {
       "id": "bbvz-uum9",
@@ -246,7 +271,9 @@
       "name": "{pri_neigh}",
       "color": "FFB300",
       "rows": 98,
-      "_note": "Informal/marketing neighborhoods, 2012 vintage. Overlaps CAs, do not treat as authoritative."
+      "_note": "SKIPPED 2026-12-04 — bbvz-uum9 returns 98 rows that are EMPTY OBJECTS: zero keys, no the_geom, no pri_neigh. The resource responds 200 and counts rows, which is why it looked healthy until the columns were probed.",
+      "skip": true,
+      "rows_verified": 98
     }
   },
   "feeds": {
@@ -299,5 +326,6 @@
       "alternative": "Use the `arrest` Y/N flag on Crimes x2n5-8w5q, which does carry latitude/longitude, to map arrest-associated incidents.",
       "escalation": "A more-detailed version is available to media on request via dataportal@cityofchicago.org (subject: Arrests Access Request). Unverified whether it includes geography."
     }
-  }
+  },
+  "_probe_note": "Column names below are what the resource ACTUALLY returns. Several portal doc pages advertise fields the extract does not carry."
 }
