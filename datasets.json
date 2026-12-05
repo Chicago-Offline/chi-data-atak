@@ -55,7 +55,6 @@
       "geom": "point",
       "rows_2026_12_04": 300,
       "name": "{intersection}",
-      "cot": "b-m-p-s-p-loc",
       "symbol": "roadblock",
       "color": "FFB300",
       "fields": [
@@ -70,7 +69,6 @@
       "geom": "point",
       "rows_2026_12_04": 209,
       "name": "{address}",
-      "cot": "b-m-p-s-p-loc",
       "symbol": "roadblock",
       "color": "FFB300",
       "fields": [
@@ -85,7 +83,6 @@
       "geom": "point",
       "rows_2026_12_04": 23,
       "name": "CPD {district_name}",
-      "cot": "a-f-G-I-U-T",
       "symbol": "police",
       "color": "00E5FF",
       "fields": [
@@ -102,7 +99,6 @@
       "geom": "point",
       "rows_2026_12_04": 92,
       "name": "CFD {name}",
-      "cot": "a-f-G-I-U-T",
       "symbol": "fire-station",
       "color": "00E5FF",
       "fields": [
@@ -120,7 +116,6 @@
       "geom": "point",
       "rows_2026_12_04": 82,
       "name": "CPL {branch_}",
-      "cot": "a-f-G-I-U-T",
       "symbol": "library",
       "color": "39FF14",
       "fields": [
@@ -139,7 +134,6 @@
       "geom": "point",
       "rows_2026_12_04": 21,
       "name": "{site_name}",
-      "cot": "a-f-G-I-U-T",
       "symbol": "shelter",
       "color": "39FF14",
       "fields": [
@@ -157,7 +151,6 @@
       "geom": "point",
       "rows_2026_12_04": 598,
       "name": "{property_name}",
-      "cot": "a-n-G-I-U-T",
       "symbol": "building",
       "color": "39FF14",
       "fields": [
@@ -176,7 +169,6 @@
       "geom": "point",
       "rows_2026_12_04": 1237,
       "name": "Divvy {station_name}",
-      "cot": "a-n-G-I-U-T",
       "symbol": "bicycle",
       "color": "00E5FF",
       "fields": [
@@ -192,7 +184,6 @@
       "geom": "point",
       "rows_2026_12_04": 5625,
       "name": "Tow {plate}",
-      "cot": "a-n-G",
       "symbol": "car",
       "color": "FFB300",
       "fields": [],
@@ -205,7 +196,6 @@
       "geom": "point",
       "updated": "2026-11-17",
       "name": "{name}",
-      "cot": "a-n-G-I-U-T",
       "symbol": "monument",
       "color": "FFB300",
       "fields": [
@@ -233,7 +223,6 @@
       "geom": "point",
       "updated": "2026-09-16",
       "name": "{artwork_title}",
-      "cot": "a-n-G",
       "symbol": "art-gallery",
       "color": "FFB300",
       "fields": [

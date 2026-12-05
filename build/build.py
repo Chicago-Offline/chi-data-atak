@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 
 import atak          # noqa: E402
 import cps           # noqa: E402
+import icons         # noqa: E402
 import socrata       # noqa: E402
 
 CONFIG = os.path.join(ROOT, 'datasets.json')
@@ -107,6 +108,10 @@ def build_polygons(name, spec):
     return out, dropped, len(rows)
 
 
+def layer_title(lname, spec):
+    return spec.get('title', lname.replace('_', ' ').title())
+
+
 def cmd_build(args):
     cfg = load()
     version = args.version
@@ -116,7 +121,7 @@ def cmd_build(args):
     artifacts, problems = [], []
 
     for cname, coll in cfg['collections'].items():
-        point_feats, polys = [], []
+        layers = []
         for lname in coll['layers']:
             spec = cfg['layers'][lname]
             if spec.get('skip'):
@@ -130,16 +135,11 @@ def cmd_build(args):
                     problems.append('%s: no polygon geometry in %d rows'
                                     % (lname, total))
                     continue
-                path = os.path.join(DIST, 'chicago-%s-%s.kmz' % (lname.replace('_', '-'), version))
-                n = atak.write_kmz(
-                    path, cfg['layers'][lname].get('title', lname.replace('_', ' ').title()),
-                    rows, spec.get('color', 'FFFFFF'),
-                    'Source: %s | chi-data-atak %s' % (source, version))
-                artifacts.append((os.path.basename(path), n, lname))
                 if dropped:
                     problems.append('%s: %d/%d rows had no polygon'
                                     % (lname, dropped, total))
-                polys.append(lname)
+                layers.append({'title': layer_title(lname, spec), 'kind': 'polygon',
+                               'color': spec.get('color', 'FFFFFF'), 'rows': rows})
                 continue
 
             feats, dropped, total = build_points(lname, spec, source)
@@ -171,18 +171,24 @@ def cmd_build(args):
                     'dct:source': source,
                     'features': feats,
                 }, fh, indent=1)
-            # Carry the layer's CoT type and colour onto each feature so a
-            # mixed collection does not flatten to one symbol.
-            for f in feats:
-                f['properties']['_cot'] = spec.get('cot', 'a-u-G')
-                f['properties']['_color'] = spec.get('color', 'FFFFFF')
-            point_feats.extend(feats)
+            icon = icons.icon_path(spec['symbol'], spec.get('color', 'FFFFFF'))
+            if not os.path.exists(icon):
+                raise SystemExit('%s: icon %s missing - run: python3 build/icons.py'
+                                 % (lname, os.path.basename(icon)))
+            layers.append({'title': layer_title(lname, spec), 'kind': 'point',
+                           'color': spec.get('color', 'FFFFFF'), 'icon': icon,
+                           'rows': feats})
 
-        if point_feats:
-            # Group by CoT type so each layer keeps its own symbol, but ship
-            # one package per collection - an operator imports 5 files, not 14.
-            path = os.path.join(DIST, 'chicago-%s-%s.zip' % (cname, version))
-            n = write_mixed_package(path, coll['title'], point_feats, version)
+        if layers:
+            # One package per collection, a folder per layer - an operator
+            # imports 5 files, not 12, and toggles layers in Overlay Manager.
+            path = os.path.join(DIST, 'chicago-%s-datapackage-%s.zip' % (cname, version))
+            ids = ', '.join(cfg['layers'][l]['id'] for l in coll['layers']
+                            if not cfg['layers'][l].get('skip'))
+            n = atak.write_package(
+                path, cname, coll['title'], version, layers,
+                '%s Source: data.cityofchicago.org (%s). chi-data-atak %s.'
+                % (coll.get('description', ''), ids, version))
             artifacts.append((os.path.basename(path), n, cname))
 
     print('\n=== artifacts ===')
@@ -196,43 +202,6 @@ def cmd_build(args):
     if args.validate:
         validate(gj_dir)
     return artifacts
-
-
-def write_mixed_package(path, title, feats, version):
-    """Data package whose markers keep per-layer CoT type and colour."""
-    import uuid
-    import zipfile
-    import xml.sax.saxutils as sx
-    pkg_uid = str(uuid.uuid5(atak.COT_NS, title))
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    contents = []
-    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in feats:
-            uid = f['id']
-            lon, lat = f['geometry']['coordinates']
-            p = f['properties']
-            entry = '%s/%s.cot' % (pkg_uid, uid)
-            z.writestr(entry, atak.cot_event(
-                uid, p.get('_cot', 'a-u-G'), lat, lon, p['title'],
-                p.get('description', ''), p.get('_color', 'FFFFFF'),
-                p.get('marker-symbol')))
-            contents.append((entry, uid))
-        man = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-               '<MissionPackageManifest version="2">',
-               '  <Configuration>',
-               '    <Parameter name="uid" value="%s"/>' % pkg_uid,
-               '    <Parameter name="name" value="%s"/>' % sx.escape(title),
-               '    <Parameter name="onReceiveDelete" value="false"/>',
-               '    <Parameter name="remarks" value="%s"/>'
-               % sx.escape('chi-data-atak %s - data.cityofchicago.org' % version),
-               '  </Configuration>', '  <Contents>']
-        for entry, uid in contents:
-            man.append('    <Content ignore="false" zipEntry="%s">' % entry)
-            man.append('      <Parameter name="uid" value="%s"/>' % uid)
-            man.append('    </Content>')
-        man += ['  </Contents>', '</MissionPackageManifest>', '']
-        z.writestr('MANIFEST/manifest.xml', '\n'.join(man))
-    return len(contents)
 
 
 def validate(gj_dir):
@@ -276,7 +245,7 @@ def main():
     f.set_defaults(func=cmd_fetch)
 
     b = sub.add_parser('build', help='raw/ -> dist/')
-    b.add_argument('--version', default='0.1.0')
+    b.add_argument('--version', default='0.2.0')
     b.add_argument('--validate', action='store_true', default=True)
     b.add_argument('--no-validate', dest='validate', action='store_false')
     b.set_defaults(func=cmd_build)
@@ -287,7 +256,7 @@ def main():
 
     a = sub.add_parser('all', help='fetch then build')
     a.add_argument('--refresh', action='store_true')
-    a.add_argument('--version', default='0.1.0')
+    a.add_argument('--version', default='0.2.0')
     a.add_argument('--validate', action='store_true', default=True)
     a.add_argument('--no-validate', dest='validate', action='store_false')
     a.add_argument('--layer', action='append')
