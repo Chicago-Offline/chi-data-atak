@@ -57,10 +57,26 @@ ATAK pulls it as a network KML link.
 
 ## Decision (2026-12-04)
 
-Going with **option 2, the CloudTAK ETL**. Implemented at `etl/chicago-incidents/` —
-one task, four selectable feeds, stale time sized per feed. Compiles against
-`@tak-ps/etl` v11; see that directory's README for the environment fields and for the
-steps to get it listed in `takwerx/infratak-etl-catalog`.
+Going with **option 2, the CloudTAK ETL**.
+
+It shipped as **[`Chicago-Offline/etl-socrata`](https://github.com/Chicago-Offline/etl-socrata)**,
+not as a subdirectory here. Two reasons:
+
+- infra-TAK's ETL Runner validates a catalog `source` as `owner/repo` with no path
+  component, so an ETL nested in this repo could never be installed.
+- The task is not Chicago-specific. Every Socrata portal exposes the same
+  `/resource/<id>.json` + SoQL contract, and `dfpc-coe` already ships platform-generic
+  `etl-geojson` and `etl-arcgis` as precedent. One Socrata connector beats one repo per
+  city — and no Socrata connector existed anywhere.
+
+It carries the four feeds above as named presets with their measured windows, plus a
+`Custom…` mode for any resource on any portal. Two Socrata-specific behaviors that a
+plain GeoJSON fetch does not handle: geometry auto-detection across the four shapes
+Socrata publishes, and a `max(<cursor>)` probe on an empty run so a too-short window is
+reported rather than looking like a broken task.
+
+Compiles against `@tak-ps/etl` v11. See that repo's `README.md` for environment fields
+and `TESTING.md` for running it against the steintak box.
 
 ## Original recommendation
 

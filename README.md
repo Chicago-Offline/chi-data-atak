@@ -24,6 +24,16 @@ docs/FEEDS.md          design for time-series layers (crashes, crimes, 311)
 dist/                  generated .dpk / .kmz artifacts (not committed)
 ```
 
+## Scope
+
+This repo is the **static** side: curated Chicago datasets → `.dpk` / `.kmz` you
+side-load once.
+
+Live incident feeds (crashes, 311, shootings, crimes) are a **CloudTAK ETL** and live in
+[`Chicago-Offline/etl-socrata`](https://github.com/Chicago-Offline/etl-socrata) — a
+generic Socrata connector, since that contract is identical across thousands of agency
+portals. See [`docs/FEEDS.md`](docs/FEEDS.md) for why it is a separate repo.
+
 ## Collections
 
 | Collection | Layers | Geometry |
