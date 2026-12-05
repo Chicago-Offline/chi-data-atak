@@ -55,7 +55,14 @@ ATAK pulls it as a network KML link.
 - Cost: pull interval latency, and KML network links have no per-feature stale time, so
   the window has to be enforced at build time (`$where` on the cursor column).
 
-## Recommendation
+## Decision (2026-12-04)
+
+Going with **option 2, the CloudTAK ETL**. Implemented at `etl/chicago-incidents/` —
+one task, four selectable feeds, stale time sized per feed. Compiles against
+`@tak-ps/etl` v11; see that directory's README for the environment fields and for the
+steps to get it listed in `takwerx/infratak-etl-catalog`.
+
+## Original recommendation
 
 Do **3 first** — it is a cron job and a `$where` clause, reuses the same emitter as the
 static packages, and serves everyone. Add **2** for crashes once the ETL is worth the
